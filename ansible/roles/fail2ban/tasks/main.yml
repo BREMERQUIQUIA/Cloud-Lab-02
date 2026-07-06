@@ -1,0 +1,20 @@
+---
+- name: Install Fail2Ban
+  apt:
+    name: fail2ban
+    state: present
+
+- name: Deploy Fail2Ban jail.local
+  template:
+    src: jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Fail2Ban
+
+- name: Enable and start Fail2Ban
+  service:
+    name: fail2ban
+    state: started
+    enabled: yes

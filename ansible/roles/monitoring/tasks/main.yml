@@ -1,0 +1,33 @@
+---
+- name: Download CloudWatch Agent
+  get_url:
+    url: https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
+    dest: /tmp/amazon-cloudwatch-agent.deb
+    mode: '0644'
+
+- name: Install CloudWatch Agent
+  apt:
+    deb: /tmp/amazon-cloudwatch-agent.deb
+
+- name: Deploy CloudWatch Agent config
+  template:
+    src: cloudwatch-config.json.j2
+    dest: /opt/aws/amazon-cloudwatch-agent/etc/config.json
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Start CloudWatch Agent with config
+  command: >
+    /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl
+    -a fetch-config
+    -m ec2
+    -c file:/opt/aws/amazon-cloudwatch-agent/etc/config.json
+    -s
+  changed_when: true
+
+- name: Enable CloudWatch Agent
+  service:
+    name: amazon-cloudwatch-agent
+    enabled: yes
+    state: started

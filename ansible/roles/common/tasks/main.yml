@@ -1,0 +1,25 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install common tools
+  apt:
+    name:
+      - vim
+      - nano
+      - curl
+      - wget
+      - unzip
+      - zip
+      - htop
+      - tree
+      - jq
+      - git
+      - net-tools
+      - dnsutils
+      - traceroute
+      - tcpdump
+      - lsof
+    state: present

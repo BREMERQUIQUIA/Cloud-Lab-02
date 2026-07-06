@@ -1,0 +1,13 @@
+---
+- name: Configure Bastion Host
+  hosts: bastion
+  become: true
+
+  roles:
+    - common
+    - users
+    - firewall
+    - fail2ban
+    - ssh_hardening
+    - aws_agents
+    - monitoring

@@ -1,0 +1,23 @@
+---
+- name: Check SSM Agent snap service
+  command: snap services amazon-ssm-agent
+  register: ssm_status
+  changed_when: false
+  failed_when: false
+
+- name: Show SSM Agent status
+  debug:
+    var: ssm_status.stdout_lines
+
+- name: Verify IAM metadata role
+  shell: |
+    TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" \
+    -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+    curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
+    http://169.254.169.254/latest/meta-data/iam/security-credentials/
+  register: iam_role
+  changed_when: false
+
+- name: Show IAM Role
+  debug:
+    var: iam_role.stdout
